@@ -1,45 +1,58 @@
+
 import matplotlib.pyplot as plt
 
-def midpoint_circle(xc, yc, r):
-    x, y = 0, r
-    p = 5 / 4 - r
-
+def bresenham(x1, y1, x2, y2):
     points = []
-    while x < y:
-        if p < 0:
-            x = x + 1
-            y = y
-            p = p + 2 * x + 1
-        else:
-            x = x + 1
-            y = y - 1
-            p = p + 2 * x - 2 * y + 1
-        points.extend([
-            (x + xc, y + yc),
-            (-x + xc, y + yc),
-            (x + xc, -y + yc),
-            (-x + xc, -y + yc),
-            (y + xc, x + yc),
-            (-y + xc, x + yc),
-            (y + xc, -x + yc),
-            (-y + xc, -x + yc),
-        ])
+
+    dx = abs(x2 - x1)
+    dy = abs(y2 - y1)
+
+    sx = 1 if x1 < x2 else -1
+    sy = 1 if y1 < y2 else -1
+
+    err = dx - dy
+
+    while True:
+        points.append((x1, y1))
+
+        if x1 == x2 and y1 == y2:
+            break
+
+        e2 = 2 * err
+
+        if e2 > -dy:
+            err -= dy
+            x1 += sx
+
+        if e2 < dx:
+            err += dx
+            y1 += sy
 
     return points
-xc = int(input("Enter xc: "))
-yc = int(input("Enter yc: "))
-r = int(input("Enter r: "))
 
-points = midpoint_circle(xc, yc, r)
-print("Plotted Points:", points)
+x1 = int(input("Enter x1: "))
+y1 = int(input("Enter y1: "))
+x2 = int(input("Enter x2: "))
+y2 = int(input("Enter y2: "))
 
-x_vals = [pt[0] for pt in points]
-y_vals = [pt[1] for pt in points]
+points = bresenham(x1, y1, x2, y2)
 
-plt.scatter(x_vals, y_vals, marker="o", color="blue")
-plt.title("Midpoint Circle Drawing Algorithm")
+print("\nPlotted Points:")
+print("----------------")
+print("  X\t  Y")
+print("----------------")
+
+for x, y in points:
+    print(f"  {x}\t  {y}")
+
+x_values = [p[0] for p in points]
+y_values = [p[1] for p in points]
+
+plt.plot(x_values, y_values, 'ro-', label="Bresenham Line")
+plt.title("Bresenham's Line Drawing Algorithm")
 plt.xlabel("X-axis")
 plt.ylabel("Y-axis")
 plt.grid(True)
+plt.legend()
 plt.axis("equal")
 plt.show()
